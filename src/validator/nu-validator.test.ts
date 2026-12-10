@@ -30,6 +30,33 @@ describe('validateHtml', () => {
     );
   });
 
+  it('adds a temporary h1 to heading fragments without a level-one heading', async () => {
+    const fetchImpl = mockFetch({
+      messages: [{ type: 'error', message: 'bad', lastLine: 6, firstColumn: 1 }],
+    });
+    const result = await validateHtml('<h2>Section</h2>', 'en', { fetchImpl });
+    const body = (vi.mocked(fetchImpl).mock.calls[0][1] as { body: string }).body;
+
+    expect(body).toContain('<body>\n<h1>Temporary heading</h1>\n<h2>Section</h2>');
+    expect(result[0]).toMatchObject({ line: 1, column: 1, message: 'bad' });
+  });
+
+  it('does not add a temporary h1 when a level-one heading already exists', async () => {
+    const fetchImpl = mockFetch({ messages: [] });
+    await validateHtml('<h1>Title</h1><h2>Section</h2>', 'en', { fetchImpl });
+    expect((vi.mocked(fetchImpl).mock.calls[0][1] as { body: string }).body).not.toContain(
+      'Temporary heading',
+    );
+
+    const ariaFetchImpl = mockFetch({ messages: [] });
+    await validateHtml('<div role="heading" aria-level="1">Title</div><h2>Section</h2>', 'en', {
+      fetchImpl: ariaFetchImpl,
+    });
+    expect((vi.mocked(ariaFetchImpl).mock.calls[0][1] as { body: string }).body).not.toContain(
+      'Temporary heading',
+    );
+  });
+
   it('does not wrap full documents', async () => {
     const fetchImpl = mockFetch({ messages: [] });
     const doc = '<!DOCTYPE html><html><body></body></html>';
