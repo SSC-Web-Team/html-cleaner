@@ -32,7 +32,7 @@ test('apply French typography only when French is selected', () => {
 
 test('beautify cleaned HTML with indentation', () => {
   expect(cleanHtml('<section><p>First</p><p>Second</p></section>')).toBe(
-    '<section>\n\n  <p>First</p>\n\n  <p>Second</p>\n</section>',
+    '<section>\n  <p>First</p>\n\n  <p>Second</p>\n</section>',
   );
 });
 

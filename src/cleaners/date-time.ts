@@ -1,4 +1,5 @@
 import { SHOW_TEXT } from '../utils/constants.ts';
+import type { ContentLanguage } from './foreign-language.ts';
 
 const MONTHS_EN = [
   'january',
@@ -124,6 +125,30 @@ const rules: Rule[] = [
       text: minutes ? `${hour}${NBSP}h${NBSP}${minutes}` : `${hour}${NBSP}h`,
     }),
   },
+  // English month and year without day: "January 2027"
+  {
+    regex: new RegExp(`\\b(${monthNames(MONTHS_EN)})\\s+(\\d{4})\\b`, 'gi'),
+    format: ([, month, year]) => ({
+      dateTime: `${year}-${pad(monthNumber(month, MONTHS_EN))}`,
+      text: `${month}${NBSP}${year}`,
+    }),
+  },
+  // French month and year without day: "janvier 2027"
+  {
+    regex: new RegExp(`\\b(${monthNames(MONTHS_FR)})\\s+(\\d{4})\\b`, 'gi'),
+    format: ([, month, year]) => ({
+      dateTime: `${year}-${pad(monthNumber(month, MONTHS_FR))}`,
+      text: `${month}${NBSP}${year}`,
+    }),
+  },
+  // Number and unit words (e.g., "93 days", "25 GB"): matches digit(s) followed by common units
+  {
+    regex: /\b(\d+)\s+(days?|weeks?|months?|years?|hours?|minutes?|seconds?|gb|mb|kb|tb|pb)\b/gi,
+    format: ([, number, unit]) => ({
+      dateTime: '',
+      text: `${number}${NBSP}${unit}`,
+    }),
+  },
 ];
 
 function getTextNodes(document: Document): Text[] {
@@ -138,7 +163,7 @@ function getTextNodes(document: Document): Text[] {
   return textNodes;
 }
 
-export function addDateTimeTags(document: Document): void {
+export function addDateTimeTags(document: Document, _language: ContentLanguage = 'en'): void {
   rules.forEach(({ regex, format }) => {
     getTextNodes(document).forEach((textNode) => {
       // Skip text that is already tagged
@@ -156,14 +181,17 @@ export function addDateTimeTags(document: Document): void {
       let lastIndex = 0;
 
       matches.forEach((match) => {
-        const { dateTime, text } = format(match);
-        const time = document.createElement('time');
+        const { dateTime, text: formattedText } = format(match);
 
-        time.className = 'nowrap';
-        time.setAttribute('datetime', dateTime);
-        time.textContent = text;
+        const element = dateTime ? document.createElement('time') : document.createElement('span');
 
-        fragment.append(textNode.data.slice(lastIndex, match.index), time);
+        element.className = 'nowrap';
+        if (dateTime) {
+          element.setAttribute('datetime', dateTime);
+        }
+        element.textContent = formattedText;
+
+        fragment.append(textNode.data.slice(lastIndex, match.index), element);
         lastIndex = match.index + match[0].length;
       });
 
