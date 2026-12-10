@@ -3,15 +3,14 @@ import { JSDOM } from 'jsdom';
 
 import { cleanAttributes } from './attributes.ts';
 
-test('remove class attribute', () => {
-  const initialHtml = '<div class="well well-lg">Test</div>';
-  const finalHtml = '<div>Test</div>';
-  const dom = new JSDOM(initialHtml);
+test('preserve class attribute', () => {
+  const html = '<div class="well well-lg">Test</div>';
+  const dom = new JSDOM(html);
   const { document } = dom.window;
 
   cleanAttributes(document);
 
-  expect(document.body.innerHTML).toBe(finalHtml);
+  expect(document.body.innerHTML).toBe(html);
 });
 
 test('keep id attribute', () => {
