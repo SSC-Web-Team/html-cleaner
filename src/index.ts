@@ -65,7 +65,7 @@ export function cleanHtml(
   cleanAttributes(document);
   cleanElements(document);
   cleanFormatting(document);
-  addDateTimeTags(document);
+  addDateTimeTags(document, language);
 
   if (language === 'fr') {
     cleanFrenchTypography(document);
@@ -92,6 +92,7 @@ export function generateToc(
 ): string {
   const { document } = new JSDOM(html.trim()).window;
 
+  addDateTimeTags(document, language);
   addTableOfContents(document, language, platform);
 
   return formatDocument(document);
@@ -104,6 +105,8 @@ export function generateFootnotes(
   platform: ContentPlatform = 'myssc',
 ): string | null {
   const { document } = new JSDOM(html.trim()).window;
+
+  addDateTimeTags(document, language);
 
   if (!addFootnotes(document, language, platform)) {
     return null;
@@ -175,12 +178,16 @@ function addBlockSpacing(html: string): string {
     }
 
     const isFirstParagraphInCell = firstTagName === 'p' && cell !== undefined && !cell.hasParagraph;
+    const isFirstChildOfParent =
+      openTags.length > 0 &&
+      formattedLines[formattedLines.length - 1]?.match(/^\s*<[a-z][\w:-]*\b[^>]*>\s*$/i);
 
     if (
       isFirstParagraphInCell ||
       (firstTagName &&
         tagsWithSpacing.has(firstTagName) &&
-        !openTags.some((tag) => tag.name === 'ul'))
+        !openTags.some((tag) => tag.name === 'ul') &&
+        !isFirstChildOfParent)
     ) {
       if (isFirstParagraphInCell && cell) {
         cell.hasParagraph = true;

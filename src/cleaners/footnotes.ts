@@ -37,7 +37,6 @@ export function addFootnotes(
   language: FootnoteLanguage,
   platform: FootnotePlatform,
 ): boolean {
-  const notes = collectWordFootnotes(document);
   const footnotes = [collectWordFootnotes, collectListFootnotes, collectWetFootnotes]
     .map((collect) => collect(document))
     .find((found) => found.length > 0);
