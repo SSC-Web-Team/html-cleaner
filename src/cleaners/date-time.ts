@@ -141,9 +141,10 @@ const rules: Rule[] = [
       text: `${month}${NBSP}${year}`,
     }),
   },
-  // Number and unit words (e.g., "93 days", "25 GB"): matches digit(s) followed by common units
+  // Number and unit words (e.g., "93 days", "25 GB", "93 jours", "25 Go"): matches digit(s) followed by common units
   {
-    regex: /\b(\d+)\s+(days?|weeks?|months?|years?|hours?|minutes?|seconds?|gb|mb|kb|tb|pb)\b/gi,
+    regex:
+      /\b(\d+)\s+(days?|weeks?|months?|years?|hours?|minutes?|seconds?|gb|mb|kb|tb|pb|jours?|semaines?|mois|années?|heures?|minutes?|secondes?|go|mo|ko|to|po)\b/gi,
     format: ([, number, unit]) => ({
       dateTime: '',
       text: `${number}${NBSP}${unit}`,
