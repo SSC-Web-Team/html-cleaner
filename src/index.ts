@@ -175,12 +175,16 @@ function addBlockSpacing(html: string): string {
     }
 
     const isFirstParagraphInCell = firstTagName === 'p' && cell !== undefined && !cell.hasParagraph;
+    const isFirstChildOfParent =
+      openTags.length > 0 &&
+      formattedLines[formattedLines.length - 1]?.match(/^\s*<[a-z][\w:-]*\b[^>]*>\s*$/i);
 
     if (
       isFirstParagraphInCell ||
       (firstTagName &&
         tagsWithSpacing.has(firstTagName) &&
-        !openTags.some((tag) => tag.name === 'ul'))
+        !openTags.some((tag) => tag.name === 'ul') &&
+        !isFirstChildOfParent)
     ) {
       if (isFirstParagraphInCell && cell) {
         cell.hasParagraph = true;
