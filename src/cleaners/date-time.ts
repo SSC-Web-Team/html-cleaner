@@ -184,15 +184,18 @@ export function addDateTimeTags(document: Document, _language: ContentLanguage =
       matches.forEach((match) => {
         const { dateTime, text: formattedText } = format(match);
 
-        const element = dateTime ? document.createElement('time') : document.createElement('span');
+        fragment.append(textNode.data.slice(lastIndex, match.index));
 
-        element.className = 'nowrap';
         if (dateTime) {
-          element.setAttribute('datetime', dateTime);
+          const time = document.createElement('time');
+          time.className = 'nowrap';
+          time.setAttribute('datetime', dateTime);
+          time.textContent = formattedText;
+          fragment.append(time);
+        } else {
+          fragment.append(formattedText);
         }
-        element.textContent = formattedText;
 
-        fragment.append(textNode.data.slice(lastIndex, match.index), element);
         lastIndex = match.index + match[0].length;
       });
 
